@@ -72,6 +72,8 @@ export default function Home() {
       <TextInput value={search} onChangeText={setSearch} placeholder="Search merchant (all months)" placeholderTextColor="#777" style={box} />
 
       <FlashList
+              refreshing={status === 'Syncing...'}
+              onRefresh={sync}
         data={shown}
         keyExtractor={(t) => t.id}
         renderItem={({ item }) => (
