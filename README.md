@@ -1,56 +1,41 @@
-# Welcome to your Expo app 👋
+# Track app (Simplify Money assignment)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Run it
+1. Mock server: clone simplify-money/track-api-mock, run `node server.js`
+2. App: `npm install`, `npx expo login`, `npx expo start`
+3. Open in Expo Go or install the APK: [LINK]
+4. Enter `http://<computer IP>:4010` in the app and tap Sync
+   (same Wi-Fi). Tests: `npm test`
 
-## Get started
+## Decision log
+1. Expo, not bare React Native: quick setup and online APK builds.
+2. SQLite key-value store: simple. A database table would scale better.
+3. Save only after a full sync, so a failed sync keeps old data.
+4. Remove repeats by id and keep the newest update.
+5. Retry network errors, 429 and 5xx, up to 4 attempts.
+6. Store amounts as integer paise to avoid rounding errors.
+7. Calculate totals in the app; the server summary differs from the checkpoint.
+8. FlashList for the long list.
 
-1. Install dependencies
+## What the data made me decide
+- Two record formats: converted to one in money.ts.
+- USD payments: use the given INR value.
+- Months follow Indian time.
+- Own transfers and card bill payments are excluded from totals.
+- Refunds count as income to match the checkpoint. I would ask the
+  product team whether they should reduce spending instead.
 
-   ```bash
-   npm install
-   ```
+## AI disclosure
+I used Claude for planning, setup help, code, tests and drafts of the PR
+review and these notes.
+Where AI was wrong: its first merge code was
+`if (!old || Date.parse(new) >= Date.parse(old))`.
+Older records have no updated_at, so a later update could be ignored.
+Fixed version: `if (!old || !(Date.parse(new) < Date.parse(old)))`.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Unfinished
+- Every sync downloads everything
+- No automatic sync on app start
+- Server address resets when the app restarts
+- Details screen shows raw field names
+- No performance or accessibility testing
