@@ -32,7 +32,7 @@ async function getJson(url: string, attempt = 1): Promise<any> {
 function merge(map: Map<string, Txn>, items: Txn[]) {
   for (const item of items) {
     const old = map.get(item.id);
-    if (!old || Date.parse(item.updated_at) >= Date.parse(old.updated_at)) {
+        if (!old || !(Date.parse(item.updated_at) < Date.parse(old.updated_at))) {
       map.set(item.id, item);
     }
   }
