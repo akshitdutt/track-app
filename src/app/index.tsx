@@ -1,8 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Text, TextInput, View } from 'react-native';
+import { Button, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { fetchEverything, Txn } from '../api';
+import Details from '../details';
 import { normalize, rupees, totals } from '../money';
 import { load, save } from '../storage';
 
@@ -16,6 +17,7 @@ export default function Home() {
   const [month, setMonth] = useState('');
   const [search, setSearch] = useState('');
   const busy = useRef(false);
+  const [selected, setSelected] = useState<Txn>();
 
   useEffect(() => {
     load()
@@ -73,15 +75,16 @@ export default function Home() {
         data={shown}
         keyExtractor={(t) => t.id}
         renderItem={({ item }) => (
-          <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: '#ddd' }}>
+                    <Pressable onPress={() => setSelected(raw.find((t) => t.id === item.id))} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: '#ddd' }}>
             <Text style={text}>{item.merchant}</Text>
             <Text style={text}>
               {item.isDebit ? '-' : '+'}{rupees(item.paise)}  {new Date(item.time).toLocaleDateString('en-IN')}
               {item.ownTransfer ? '  (own transfer)' : ''}
             </Text>
-          </View>
+          </Pressable>
         )}
       />
+            <Details txn={selected} onClose={() => setSelected(undefined)} />
     </SafeAreaView>
   );
 }
